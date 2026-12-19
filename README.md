@@ -26,7 +26,7 @@ The tool reads SRTM1 (1 arc-second, 3601x3601) or SRTM3 (1201x1201) tiles from
 the standard way, zipped or raw: `N37W123.hgt.zip` or `N37W123.hgt`.
 
 Automatic downloading was removed: the USGS server the old code fetched from
-is gone, and current SRTM downloads (USGS EarthExplorer, NASA Earthdata) need
+now redirects to a login page, and current SRTM downloads (USGS EarthExplorer, NASA Earthdata) need
 a free login. Download the tiles you need and drop them in the cache
 directory. A tile that is missing is rendered as sea level.
 
