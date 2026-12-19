@@ -4,7 +4,7 @@ Adapted from
 https://trac.openstreetmap.org/browser/subversion/applications/utils/import/srtm2wayinfo/python/srtm.py
 
 Tiles are no longer downloaded: the original USGS server this module fetched
-from has been retired and current SRTM downloads require a login. Put
+from now redirects to a login page, and current SRTM downloads require one. Put
 `N37W123.hgt.zip` (or `.hgt`) files in the cache directory yourself.
 """
 
