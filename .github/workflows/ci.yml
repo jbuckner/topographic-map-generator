@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e ".[test]"
+      - run: python -m pytest -q
+      - name: CLI smoke test on synthetic data
+        run: |
+          python -m topomap.synthetic 37 -123 --cachedir cache/srtm1
+          python -m topomap -b "37.2,-122.9x37.8,-122.3" -r 100 -w 4 -e 50 --output_dir out
+          test -n "$(ls out/*.png)"

@@ -2,7 +2,7 @@ import os
 
 import gpxpy
 
-from util import haversine
+from .util import haversine
 
 
 class GPXManager:
@@ -13,8 +13,8 @@ class GPXManager:
         if not os.path.exists(gpx_filepath):
             raise ValueError("Invalid path to gpx file.")
 
-        gpx_file = open(gpx_filepath, 'r')
-        gpx = gpxpy.parse(gpx_file)
+        with open(gpx_filepath, 'r') as gpx_file:
+            gpx = gpxpy.parse(gpx_file)
         self.gpx = gpx
 
         self.distance = []
@@ -62,55 +62,21 @@ class GPXManager:
         return {'ne': {'lat': self.north_lat, 'lng': self.east_lng},
                 'sw': {'lat': self.south_lat, 'lng': self.west_lng}}
 
-    def get_elevation_profile(self):
+    def get_elevation_profile(self, show=True):
+        """Plot elevation against distance with a cubic interpolation."""
         import matplotlib.pyplot as plt
         import numpy as np
 
-        from scipy.interpolate import spline, interp1d
+        from scipy.interpolate import interp1d
 
         T = np.array(self.distance)
-        elevation = np.array(self.elevation)
+        elevation = np.array(self.elevation, dtype=float)
 
-        #plt.plot(T, elevation)
-        #plt.show()
+        # sample the track at 50 evenly spaced point indexes
+        idx = np.floor(np.linspace(0, T.size - 1, 50)).astype(int)
+        xnew = T[idx]
 
-        print T.min(), T.max(), T.size
-        print elevation.min(), elevation.max(), elevation.size
-
-        print "linspace"
-        xnew = np.linspace(0, T.size - 1, 50)
-        print "linspace done"
-
-        print T
-
-        print np.floor(xnew)
-
-        xnewnew = []
-        ynewnew = []
-        for x in np.floor(xnew):
-            print x, T[x], elevation[x]
-            xnewnew.append(T[x])
-            ynewnew.append(elevation[x])
-
-        #print [T[x] for x in np.floor(xnew)]
-
-        xnew2 = np.array(xnewnew)
-        ynew2 = np.array(ynewnew)
-
-        print xnew2
-
-        print "interp1d"
-        # f = interp1d(T, elevation)
-        print "interp1d complete, starting second"
-        f2 = interp1d(T, elevation, kind='cubic')
-        print "interp1d 2 complete"
-
-        #elevation_smooth = spline(T, elevation, np.floor(xnew))
-
-        #plt.plot(xnew, elevation_smooth)
-        plt.plot(T, elevation, '-', xnew2, f2(xnew2), '-')
-        print "plot done"
-        #plt.legend(['data', 'linear', 'cubic'], loc='best')
-        print "legend done"
-        plt.show()
-        print "show done"
+        f = interp1d(T, elevation, kind='cubic')
+        plt.plot(T, elevation, '-', xnew, f(xnew), '-')
+        if show:
+            plt.show()
