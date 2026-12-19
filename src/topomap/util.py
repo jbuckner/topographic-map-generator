@@ -1,4 +1,6 @@
+import math
 import sys
+from math import radians, cos, sin, asin, sqrt
 
 
 # Bresenham's circle algorithm:
@@ -41,8 +43,6 @@ def circle(radius):
 # Return all pixels found inside of a circle
 # http://www.blitzbasic.com/Community/post.php?topic=67883&post=758200
 def filled_circle(radius):
-    import math
-
     coords = set()
     x = 0
     y = 0
@@ -59,8 +59,9 @@ def filled_circle(radius):
 # Code from:
 # http://snipplr.com/view.php?codeview&id=22482
 # Returns list of coords [(x,y),(x,y)...]
-def bresenham_line((x, y), (x2, y2)):
+def bresenham_line(start, end):
     """Brensenham line algorithm"""
+    (x, y), (x2, y2) = start, end
     steep = 0
     coords = []
     dx = abs(x2 - x)
@@ -90,7 +91,6 @@ def bresenham_line((x, y), (x2, y2)):
 # http://stackoverflow.com/a/4913653/1145332
 # haversine formula for calculating distances between 2 coordinates
 def haversine(lng1, lat1, lng2, lat2):
-    from math import radians, cos, sin, asin, sqrt
     """
     Calculate the great circle distance between two points
     on the earth (specified in decimal degrees)

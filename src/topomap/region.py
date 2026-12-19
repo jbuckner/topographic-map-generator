@@ -2,11 +2,15 @@ import os
 import math
 import json
 
-from pylab import *
+import logging
 
-from srtm import SRTMManager
+import numpy as np
 
-from util import haversine, bresenham_line, filled_circle, update_status
+from .srtm import SRTMManager
+from .util import haversine, bresenham_line, filled_circle, update_status
+
+
+logger = logging.getLogger(__name__)
 
 
 class Region:
@@ -68,8 +72,8 @@ class Region:
 
     def _save_cache(self):
         try:
-            os.makedirs(self.cache_dir)
-        except:
+            os.makedirs(self.cache_dir, exist_ok=True)
+        except OSError:
             pass
 
         metadata = {
@@ -173,11 +177,11 @@ class Region:
         self._calculate_area_size()
 
         # numpy initizalizes the vertical as the first argument
-        # ie zeros((8, 3)) is 8 tall by 3 wide
-        self.outfile = zeros((self.lat_sample_points, self.lng_sample_points))
+        # ie np.zeros((8, 3)) is 8 tall by 3 wide
+        self.outfile = np.zeros((self.lat_sample_points, self.lng_sample_points))
 
     def _overlay_map(self):
-        print "\noverlaying relief map\n"
+        logger.info("overlaying relief map")
 
         srtm = SRTMManager(srtm_format=self.srtm_format,
                            patch_mode=self.patch_mode)
@@ -207,19 +211,17 @@ class Region:
         self._save_cache()
 
     def contour(self, contour_delta=50):
-        print "\ncontouring\n"
+        logger.info("contouring")
         contoured_data_filepath = os.path.join(
             self.cache_dir, 'contour-%s.npy' % contour_delta)
 
         if self.no_cache or not os.path.exists(contoured_data_filepath):
             alt_range = self.peak["alt"] - self.valley["alt"]
-            steps = math.ceil(alt_range / contour_delta)
+            steps = max(1, math.ceil(alt_range / contour_delta))
             grey_delta = alt_range / steps
 
-            for (x, y), value in np.ndenumerate(self.outfile):
-                countour_interval = math.floor(value / contour_delta)
-                new_shade = int(math.floor(countour_interval * grey_delta))
-                self.outfile[x][y] = new_shade
+            interval = np.floor(self.outfile / contour_delta)
+            self.outfile = np.floor(interval * grey_delta)
             np.save(contoured_data_filepath, self.outfile)
         else:
             self.outfile = np.load(contoured_data_filepath)
@@ -261,7 +263,7 @@ class Region:
             self._overlay_map()
 
     def overlay_gps(self, gpx, thickness=2, elevation_delta=20):
-        print "\noverlaying gps\n"
+        logger.info("overlaying gps")
         srtm = SRTMManager(srtm_format=self.srtm_format,
                            patch_mode=self.patch_mode)
 
